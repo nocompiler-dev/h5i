@@ -16,7 +16,7 @@ flash = ["dep:embedded-storage-async"]
 # Trusted, except `store_core` (extracted and proven). No allocator, no
 # runtime.
 [dependencies]
-h5i-app-core = { workspace = true, default-features = false }
+h5i-app-core.workspace = true
 # The write lock, the pins and the commit wakers. Executor-agnostic.
 embassy-sync = "0.8"
 embedded-storage-async = { version = "0.4", optional = true }
