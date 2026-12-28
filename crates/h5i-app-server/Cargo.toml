@@ -22,8 +22,8 @@ embassy-net = ["dep:embassy-net"]
 # kernel. No allocator, no runtime.
 [dependencies]
 h5i-app-h1.workspace = true
-h5i-app-json = { workspace = true, default-features = false }
-h5i-app-core = { workspace = true, default-features = false }
+h5i-app-json.workspace = true
+h5i-app-core.workspace = true
 # The engines kernel routes run on a device (`DeviceEngine`), re-exported
 # from `kernel`.
 h5i-app-device.workspace = true
@@ -40,13 +40,13 @@ embassy-net = { version = "0.9", features = ["tcp"], optional = true }
 
 [dev-dependencies]
 # `MemoryEngine`, to serve a hosted engine in the tests.
-h5i-app-core = { workspace = true }
+h5i-app-core = { workspace = true, features = ["std"] }
 critical-section = { version = "1.2", features = ["std"] }
 embedded-io-adapters = { version = "0.7", features = ["tokio-1"] }
 tokio = { version = "1", features = ["rt", "macros", "io-util", "time"] }
 proptest = "1"
 serde_json = "1"
-h5i-app-json = { workspace = true }
+h5i-app-json = { workspace = true, features = ["alloc"] }
 # `tcp`'s test: two embassy-net stacks joined by an in-memory cable.
 embassy-net = { version = "0.9", features = ["tcp", "proto-ipv4", "medium-ethernet"] }
 embassy-net-driver-channel = "0.4"

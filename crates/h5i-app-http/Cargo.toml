@@ -16,7 +16,7 @@ tokio = ["dep:tokio", "dep:embedded-io-adapters"]
 axum = ["dep:axum", "dep:h5i-app-pg", "dep:tokio-util", "tokio"]
 
 [dependencies]
-h5i-app-core.workspace = true
+h5i-app-core = { workspace = true, features = ["std"] }
 # The server: the verified h1 parser, routing, kernel routes. The same code
 # runs on a microcontroller.
 h5i-app-server.workspace = true
@@ -24,7 +24,7 @@ h5i-app-server.workspace = true
 # device (its time bound, `DeviceEngine`, signed requests).
 critical-section = { version = "1.2", features = ["std"] }
 h5i-app-token.workspace = true
-h5i-app-json.workspace = true
+h5i-app-json = { workspace = true, features = ["alloc"] }
 libcrux-hmac = "0.0.8"
 serde_json = "1"
 tracing = "0.1"
