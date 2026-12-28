@@ -4,7 +4,7 @@
 //! App column types (enums) need `T.col`, `T.col_to_val`, `T.col_from_val`
 //! and a simp lemma `T.col_inj` in a hand-written `Columns.lean`.
 
-use std::fmt::Write;
+use std::{collections::BTreeMap, fmt::Write};
 
 /// One row type: name, table, fields as (name, Rust type), key length.
 pub type RowDecl<'a> = (&'a str, &'a str, Vec<(&'a str, &'a str)>, usize);
@@ -589,7 +589,6 @@ theorem {name}.from_rows_spec (rows : alloc.vec.Vec (alloc.vec.Vec Val)) (l : Li
     }
     let _ = writeln!(s, "  | _ => fun _ => False");
 
-    let table_of = |t: &str| names.iter().position(|n| *n == t).unwrap_or_else(|| panic!("schema!: no row type {t}"));
     let writes_simp = |single_rows: bool| {
         let mut l: Vec<String> = Vec::new();
         for (name, _, _, key_len) in rows {
@@ -646,8 +645,20 @@ macro \"schema_rows\" \" [\" ls:Lean.Parser.Tactic.simpLemma,* \"]\" : tactic =>
     );
 
     if let Some((sname, sfields)) = snap {
+        let mut table_indices = BTreeMap::new();
+        for (i, &name) in names.iter().enumerate() {
+            table_indices.entry(name).or_insert(i);
+        }
+        let table_of = |t: &str| {
+            *table_indices.get(t).unwrap_or_else(|| panic!("schema!: no row type {t}"))
+        };
+        let mut snapshot_fields = vec![None; n];
+        for &(field, table) in sfields {
+            snapshot_fields[table_of(table)].get_or_insert((field, table));
+        }
         let field_of = |i: usize| -> (&str, &str, bool) {
-            let (f, t) = sfields.iter().find(|(_, t)| table_of(t) == i).unwrap_or_else(|| panic!("schema!: the snapshot has no field for {}", names[i]));
+            let (f, t) = snapshot_fields[i]
+                .unwrap_or_else(|| panic!("schema!: the snapshot has no field for {}", names[i]));
             (f, t, rows[i].3 == 0)
         };
         let _ = writeln!(s, "\n/-! ## The snapshot -/\n\n/-- A snapshot's rows, table by table. -/\ndef {sname}.enc (s : {sname}) : Tables Val");
